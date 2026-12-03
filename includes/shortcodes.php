@@ -136,21 +136,21 @@ function quads_get_ad($id = 0) {
             if($is_visitor_on ) {
             if($ads['ad_type'] == 'random_ads') {
                 if ( function_exists( 'quads_parse_random_ads' ) ) {
-                    $html  ='<!--CusRnd'.$ads['ad_id'].'-->';
+                    $html  = quads_ad_marker( 'CusRnd', $ads['ad_id'] );
                     return quads_parse_random_ads_new($html);
                 }else{
                     return '';
                 }
             }else if($ads['ad_type'] == 'rotator_ads') {
                 if ( function_exists( 'quads_parse_rotator_ads' ) ) {
-                    $html  ='<!--CusRot'.$ads['ad_id'].'-->';
+                    $html  = quads_ad_marker( 'CusRot', $ads['ad_id'] );
                     return quads_parse_rotator_ads($html);
                 }else{
                     return '';
                 }
             }else if($ads['ad_type'] == 'group_insertion') {
                 if ( function_exists( 'quads_parse_group_insert_ads' ) ) {
-                    $html  ='<!--CusGI'.$ads['ad_id'].'-->';
+                    $html  = quads_ad_marker( 'CusGI', $ads['ad_id'] );
                     return quads_parse_group_insert_ads($html);
                 }else{
                     return '';

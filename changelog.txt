@@ -1,3 +1,6 @@
+= 3.0.7( 03 December 2026 ) =
+* Fixed : Unauthenticated stored XSS when an ad marker inside a comment attribute was turned into markup by the HTML round trip
+
 = 3.0.6( 09 November 2026 ) =
 * Added : Option to stop ad insertion before the last N paragraphs #1006
 * Fixed : PHP Deprecated: mb_convert_encoding() #1007

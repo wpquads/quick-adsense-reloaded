@@ -107,21 +107,21 @@ function quads_load_ads_common($user_position,$html=''){
             $is_visitor_on = quads_is_visitor_on($ads);
              if($is_on && $is_visitor_on && $post_status == 'publish'){
           if(($ads['position'] == 'bbpress_after_ad' && $user_position == 'bbpress_after_ad' )|| ($ads['position'] == 'bbpress_before_ad' && $user_position == 'bbpress_before_ad')){
-              $tag= '<!--CusAds'.esc_html($ads['ad_id']).'-->';
+              $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] );
               // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is done in quads_replace_ads_new() function
               echo   quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] );
           }else if(($ads['position'] == 'bbpress_before_reply' && $user_position == 'bbpress_before_reply' )|| ($ads['position'] == 'bbpress_after_reply' && $user_position == 'bbpress_after_reply')){
             if((did_action( 'bbp_theme_before_reply_content' ) % $ads['paragraph_number'] == 0  && $user_position == 'bbpress_before_reply' )|| (did_action( 'bbp_theme_after_reply_content' ) % $ads['paragraph_number'] == 0 && $user_position == 'bbpress_after_reply')){
-                  $tag= '<!--CusAds'.esc_html($ads['ad_id']).'-->';
+                  $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] );
                   // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is done in quads_replace_ads_new() function
                   echo   quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] );
             }
           }elseif( $ads['position'] == 'before_header' && $user_position == 'newspaper_theme'){
-            $tag= '<!--CusAds'.esc_html($ads['ad_id']).'-->';
+            $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] );
             $html = preg_replace('/<div\sclass=\"td-header-menu-wrap-full td-container-wrap(.*?)\">(.*?)<div class=\"td-main-content-wrap /s', '<div class="td-header-menu-wrap-full td-container-wrap$1"> '.quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] ).'$2<div class="td-main-content-wrap' , $html);
            
           }elseif( $ads['position'] == 'after_header' && $user_position == 'newspaper_theme'){
-            $tag= '<!--CusAds'.esc_html($ads['ad_id']).'-->';
+            $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] );
             $html = preg_replace('/<div\sclass=\"td-header-menu-wrap-full td-container-wrap(.*?)<div class=\"td-main-content-wrap/s', '<div class="td-header-menu-wrap-full td-container-wrap$1 '.quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] ).'<div class="td-main-content-wrap' , $html);
            
           }
@@ -798,7 +798,7 @@ function quads_change_adsbygoogle_to_amp($content){
                 $node->parentNode->replaceChild($new_node, $node);
             }
         }
-        $content = $dom->saveHTML();
+        $content = quads_escape_serialized_attributes( $dom->saveHTML() );
     }
     return $content;
 }
@@ -1243,26 +1243,26 @@ function quads_filter_default_ads_new( $content ) {
  
                 // placeholder string for custom ad spots
                 if(isset($ads['random_ads_list']) && !empty($ads['random_ads_list'])){
-                    $cusads = '<!--CusRnd'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'CusRnd', $ads['ad_id'] );
                 }else if($ads['ad_type']== 'rotator_ads' &&isset($ads['ads_list']) && !empty($ads['ads_list'])){
-                    $cusads = '<!--CusRot'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'CusRot', $ads['ad_id'] );
                 }else if($ads['ad_type']== 'popup_ads' &&isset($ads['ads_list']) && !empty($ads['ads_list'])){
-                    $cusads = '<!--pop_up_ads'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'pop_up_ads', $ads['ad_id'] );
                 }
                 else if($ads['ad_type']== 'video_ads'){
-                    $cusads = '<!--video_ad'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'video_ad', $ads['ad_id'] );
                 }
                 else if($ads['ad_type']== 'parallax_ads'){
-                    $cusads = '<!--parallax_ad'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'parallax_ad', $ads['ad_id'] );
                 }
                 else if($ads['ad_type']== 'half_page_ads'){
-                    $cusads = '<!--half_page_ad'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'half_page_ad', $ads['ad_id'] );
                 }
                 else if($ads['ad_type']== 'floating_cubes'){
-                    $cusads = '<!--floating_cubes_ad'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'floating_cubes_ad', $ads['ad_id'] );
                 }
                 else{                   
-                    $cusads = '<!--CusAds'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'CusAds', $ads['ad_id'] );
                 }
                
                 switch ($position) {
@@ -1420,7 +1420,7 @@ function quads_filter_default_ads_new( $content ) {
                           if($paragraph_no <= $p_count){
                             if($ads['ad_type']== 'group_insertion'){
                                 $p_count =$p_count -1;
-                                $cusads = '<!--CusGI'.$ads['ad_id'].'-->';
+                                $cusads = quads_ad_marker( 'CusGI', $ads['ad_id'] );
                               $next_insert_val = $insert_after;
                               $displayed_ad =1;
                                 foreach ($paragraphs as $index => $paragraph) {
@@ -1613,7 +1613,7 @@ function quads_filter_default_ads_new( $content ) {
                             if(!empty($custom_name)){
                                 $custom_name = '//*'.$custom_name;
                                 $content = quads_after_id_class_ad_creator($content,$custom_name,$type_name);
-                                $content = str_replace('afterCustomQAd', $cusads, $content);
+                                $content = quads_replace_marker_outside_tags( $content, quads_dom_placeholder( 'afterCustomQAd' ), $cusads );
                             }
                         }
                     break; 
@@ -1761,7 +1761,7 @@ function quads_filter_default_ads_new( $content ) {
                                 if($paragraph_no <= $p_count){
                                   if($ads['ad_type']== 'group_insertion'){
                                       $p_count =$p_count -1;
-                                      $cusads = '<!--CusGI'.$ads['ad_id'].'-->';
+                                      $cusads = quads_ad_marker( 'CusGI', $ads['ad_id'] );
                                     $next_insert_val = $insert_after;
                                     $displayed_ad =1;
                                       foreach ($paragraphs as $index => $paragraph) {
@@ -1827,7 +1827,7 @@ function quads_filter_default_ads_new( $content ) {
                               if($paragraph_no <= $p_count){
                                 if($ads['ad_type']== 'group_insertion'){
                                     $p_count =$p_count -1;
-                                    $cusads = '<!--CusGI'.$ads['ad_id'].'-->';
+                                    $cusads = quads_ad_marker( 'CusGI', $ads['ad_id'] );
                                   $next_insert_val = $insert_after;
                                   $displayed_ad =1;
                                     foreach ($paragraphs as $index => $paragraph) {
@@ -2124,9 +2124,9 @@ function quads_filter_default_ads( $content ) {
             if(trim($paragraphsArray[count($paragraphsArray)-1]) == "") array_pop($paragraphsArray);
             
             if( ( int ) $paragraph['position'][$i] <= count( $paragraphsArray ) ) {
-                  $content = implode( $sch, array_slice( $paragraphsArray, 0, $paragraph['position'][$i] ) ) . $sch . '<!--' . $paragraph[$i] . '-->' . implode( $sch, array_slice( $paragraphsArray, $paragraph['position'][$i] ) );
+                  $content = implode( $sch, array_slice( $paragraphsArray, 0, $paragraph['position'][$i] ) ) . $sch . quads_quicktag_marker( $paragraph[$i] ) . implode( $sch, array_slice( $paragraphsArray, $paragraph['position'][$i] ) );
             } elseif( $paragraph['end_post'][$i] ) {
-                $content = implode( $sch, $paragraphsArray ) . '<!--' . $paragraph[$i] . '-->';
+                $content = implode( $sch, $paragraphsArray ) . quads_quicktag_marker( $paragraph[$i] );
             }
             
             /**
@@ -2155,7 +2155,7 @@ function quads_filter_default_ads( $content ) {
 
     // Beginning of post ad
     if( $beginning_position_status && strpos( $content, '<!--OffBegin-->' ) === false ) {
-        $content = '<!--' . $b1 . '-->' . $content;
+        $content = quads_quicktag_marker( $b1 ) . $content;
     }
     
         // Check if ad is middle one
@@ -2176,9 +2176,9 @@ function quads_filter_default_ads( $content ) {
                 $nn += strlen( $paragraphsArray[$i] ) + 4;
                 if( $nn > $mm ) {
                     if( ($mm - ($nn - strlen( $paragraphsArray[$i] ))) > ($nn - $mm) && $i + 1 < count( $paragraphsArray ) ) {
-                        $paragraphsArray[$i + 1] = '<!--' . $m1 . '-->' . $paragraphsArray[$i + 1];
+                        $paragraphsArray[$i + 1] = quads_quicktag_marker( $m1 ) . $paragraphsArray[$i + 1];
                     } else {
-                        $paragraphsArray[$i] = '<!--' . $m1 . '-->' . $paragraphsArray[$i];
+                        $paragraphsArray[$i] = quads_quicktag_marker( $m1 ) . $paragraphsArray[$i];
                     }
                     break;
                 }
@@ -2190,14 +2190,14 @@ function quads_filter_default_ads( $content ) {
     
     // End of Post ad
     if( $end_position_status && strpos( $content, '<!--OffEnd-->' ) === false ) {
-        $content = $content . '<!--' . $b2 . '-->';
+        $content = $content . quads_quicktag_marker( $b2 );
     }
     
     
 
     // Check if ad is after "More Tag"
     if( $more_position_status && strpos( $content, '<!--OffAfMore-->' ) === false ) {
-        $mmr = '<!--' . $r1 . '-->';
+        $mmr = quads_quicktag_marker( $r1 );
         $postid = get_the_ID();
         $content = str_replace( '<span id="more-' . $postid . '"></span>', $mmr, $content );
     }
@@ -2217,7 +2217,7 @@ function quads_filter_default_ads( $content ) {
         
         //if( count( $paragraphsArray ) > 2 && !strpos($paragraphsArray[count( $paragraphsArray ) - 1], '</blockquote>')) {
         if( count( $paragraphsArray ) > 2) {
-            $content = implode( $closingTagP, array_slice( $paragraphsArray, 0, count( $paragraphsArray ) - 1 ) ) . '<!--' . $g1 . '-->' . $closingTagP . $paragraphsArray[count( $paragraphsArray ) - 1];
+            $content = implode( $closingTagP, array_slice( $paragraphsArray, 0, count( $paragraphsArray ) - 1 ) ) . quads_quicktag_marker( $g1 ) . $closingTagP . $paragraphsArray[count( $paragraphsArray ) - 1];
         }
 
     }
@@ -2246,11 +2246,11 @@ function quads_filter_default_ads( $content ) {
                 $cdu = ( count( $imagesArrayAtag ) > 1 ) ? strpos( strtolower( $imagesArrayAtag[0] ), '<a href' ) === false : false;
                 // Show ad after caption
                 if( $imageCaption && $ccp ) {
-                    $imagesArray[$imageNo] = implode( $caption, array_slice( $captionArray, 0, 1 ) ) . $caption . "\r\n" . '<!--' . $imageAd . '-->' . "\r\n" . implode( $caption, array_slice( $captionArray, 1 ) );
+                    $imagesArray[$imageNo] = implode( $caption, array_slice( $captionArray, 0, 1 ) ) . $caption . "\r\n" . quads_quicktag_marker( $imageAd ) . "\r\n" . implode( $caption, array_slice( $captionArray, 1 ) );
                 } else if( $cdu ) {
-                    $imagesArray[$imageNo] = implode( $atag, array_slice( $imagesArrayAtag, 0, 1 ) ) . $atag . "\r\n" . '<!--' . $imageAd . '-->' . "\r\n" . implode( $atag, array_slice( $imagesArrayAtag, 1 ) );
+                    $imagesArray[$imageNo] = implode( $atag, array_slice( $imagesArrayAtag, 0, 1 ) ) . $atag . "\r\n" . quads_quicktag_marker( $imageAd ) . "\r\n" . implode( $atag, array_slice( $imagesArrayAtag, 1 ) );
                 } else {
-                    $imagesArray[$imageNo] = implode( $delimiter, array_slice( $tagsArray, 0, 1 ) ) . $delimiter . "\r\n" . '<!--' . $imageAd . '-->' . "\r\n" . implode( $delimiter, array_slice( $tagsArray, 1 ) );
+                    $imagesArray[$imageNo] = implode( $delimiter, array_slice( $tagsArray, 0, 1 ) ) . $delimiter . "\r\n" . quads_quicktag_marker( $imageAd ) . "\r\n" . implode( $delimiter, array_slice( $tagsArray, 1 ) );
                 }
             }
             $content = implode( $imgtag, $imagesArray );
@@ -2342,12 +2342,11 @@ function quads_parse_random_quicktag_ads($content){
     $selected_ads =array();
     $random_ads_list_after =array();
 
-    $number_rand_ads = substr_count( $content, '<!--CusRnd' );
+    $number_rand_ads = quads_count_generated_markers( $content, 'CusRnd' );
     for ( $i = 0; $i <= $number_rand_ads - 1; $i++ ) {
-        preg_match("#<!--CusRnd(.+?)-->#si", $content, $match);
-        $ad_id = isset( $match['1'] ) ? quads_sanitize_ad_marker_id( $match['1'] ) : 0;
+        $ad_id = quads_match_generated_marker( $content, 'CusRnd' );
         if ( ! $ad_id ) {
-            continue;
+            break;
         }
         $ad_meta = get_post_meta($ad_id, '',true);
         if ( empty( $ad_meta['random_ads_list']['0'] ) ) {
@@ -2401,11 +2400,12 @@ function quads_parse_random_ads($content) {
         return $content;
     }
 
-    if( strpos( $content, '<!--CusRnd-->' ) !== false && is_singular() ) {
+    $legacy_random_marker = quads_quicktag_marker( 'CusRnd' );
+    if( strpos( $content, $legacy_random_marker ) !== false && is_singular() ) {
 
         $tcx = count( $quads_adsRandom );
         // How often is a random ad appearing in content
-        $number_rand_ads = substr_count( $content, '<!--CusRnd-->' );
+        $number_rand_ads = substr_count( $content, $legacy_random_marker );
 
         for ( $i = $tcx; $i <= $number_rand_ads - 1; $i++ ) {
             array_push( $quads_adsRandom, -1 );
@@ -2481,7 +2481,7 @@ function quads_parse_default_ads( $content ) {
 
     for ( $i = 0; $i <= count( $quads_adsArrayCus ); $i++ ) {
         
-        if( isset( $quads_adsArrayCus[$i] ) && strpos( $content, '<!--CusAds' . $quads_adsArrayCus[$i] . '-->' ) !== false && in_array( $quads_adsArrayCus[$i], $quads_adsArray ) ) {
+        if( isset( $quads_adsArrayCus[$i] ) && strpos( $content, quads_quicktag_marker( 'CusAds' . $quads_adsArrayCus[$i] ) ) !== false && in_array( $quads_adsArrayCus[$i], $quads_adsArray ) ) {
              
             $content = quads_replace_ads( $content, 'CusAds' . $quads_adsArrayCus[$i], $quads_adsArrayCus[$i] );
 
@@ -2502,6 +2502,337 @@ function quads_parse_default_ads( $content ) {
         }
     }
     return $content;
+}
+
+/**
+ * Prefixes of markers this plugin inserts during the request.
+ *
+ * @return string[]
+ */
+function quads_generated_marker_prefixes() {
+	return array(
+		'floating_cubes_ad',
+		'half_page_ad',
+		'parallax_ad',
+		'pop_up_ads',
+		'video_ad',
+		'CusAds',
+		'CusRnd',
+		'CusRot',
+		'CusGI',
+	);
+}
+
+/**
+ * Secret mixed into markers created during this request.
+ *
+ * A comment cannot contain the secret, so a copy of a marker that survives
+ * the DOM round trip is not treated as an insertion point.
+ *
+ * @return string
+ */
+function quads_marker_token() {
+	static $token = null;
+	if ( null === $token ) {
+		if ( function_exists( 'wp_generate_password' ) ) {
+			$token = wp_generate_password( 16, false, false );
+		} else {
+			$token = bin2hex( random_bytes( 8 ) );
+		}
+		$token = preg_replace( '/[^A-Za-z0-9]/', '', (string) $token );
+		if ( ! is_string( $token ) || strlen( $token ) < 8 ) {
+			$token = bin2hex( random_bytes( 8 ) );
+		}
+	}
+	return $token;
+}
+
+/**
+ * Build a marker comment for a generated ad spot.
+ *
+ * An empty $id is kept empty so the legacy random marker stays <!--CusRnd-TOKEN-->.
+ *
+ * @param string     $prefix Marker prefix.
+ * @param string|int $id     Ad id, or an empty string when the marker has none.
+ * @return string
+ */
+function quads_ad_marker( $prefix, $id = '' ) {
+	$prefix = preg_replace( '/[^A-Za-z0-9_]/', '', (string) $prefix );
+	$id_part = ( '' === $id || null === $id ) ? '' : (string) absint( $id );
+	return '<!--' . $prefix . $id_part . '-' . quads_marker_token() . '-->';
+}
+
+/**
+ * Comment string that quads_replace_ads() should search for.
+ *
+ * Generated prefixes gain the per-request token. Author quicktags such as
+ * Ads1 and RndAds stay unchanged.
+ *
+ * @param string $quicktag Quicktag without comment brackets.
+ * @return string
+ */
+function quads_quicktag_marker( $quicktag ) {
+	$quicktag = (string) $quicktag;
+	foreach ( quads_generated_marker_prefixes() as $prefix ) {
+		if ( strpos( $quicktag, $prefix ) !== 0 ) {
+			continue;
+		}
+		$rest = substr( $quicktag, strlen( $prefix ) );
+		if ( '' === $rest || ctype_digit( $rest ) ) {
+			return quads_ad_marker( $prefix, $rest );
+		}
+	}
+	return '<!--' . $quicktag . '-->';
+}
+
+/**
+ * First generated marker of $prefix in $content.
+ *
+ * @param string $content HTML.
+ * @param string $prefix  Marker prefix.
+ * @return int Ad id, or 0 when none is present.
+ */
+function quads_match_generated_marker( $content, $prefix ) {
+	if ( ! is_string( $content ) ) {
+		return 0;
+	}
+	$prefix = preg_replace( '/[^A-Za-z0-9_]/', '', (string) $prefix );
+	$pattern = '#<!--' . $prefix . '(\d+)-' . preg_quote( quads_marker_token(), '#' ) . '-->#';
+	if ( ! preg_match( $pattern, $content, $match ) ) {
+		return 0;
+	}
+	return absint( $match[1] );
+}
+
+/**
+ * How many generated markers of $prefix are in $content.
+ *
+ * @param string $content HTML.
+ * @param string $prefix  Marker prefix.
+ * @return int
+ */
+function quads_count_generated_markers( $content, $prefix ) {
+	if ( ! is_string( $content ) ) {
+		return 0;
+	}
+	$prefix = preg_replace( '/[^A-Za-z0-9_]/', '', (string) $prefix );
+	$pattern = '#<!--' . $prefix . '\d+-' . preg_quote( quads_marker_token(), '#' ) . '-->#';
+	if ( ! preg_match_all( $pattern, $content, $matches ) ) {
+		return 0;
+	}
+	return count( $matches[0] );
+}
+
+/**
+ * Whether $value is exactly one generated marker comment.
+ *
+ * @param string $value Candidate marker.
+ * @return bool
+ */
+function quads_is_generated_marker_string( $value ) {
+	if ( ! is_string( $value ) || '' === $value ) {
+		return false;
+	}
+	$prefixes = implode( '|', quads_generated_marker_prefixes() );
+	$token    = preg_quote( quads_marker_token(), '/' );
+	return (bool) preg_match( '/^<!--(?:' . $prefixes . ')\d*-' . $token . '-->$/', $value );
+}
+
+/**
+ * Text token inserted as a DOM text node and later replaced outside tags.
+ *
+ * @param string $name Placeholder name such as afterIdAd.
+ * @return string
+ */
+function quads_dom_placeholder( $name ) {
+	$name = preg_replace( '/[^A-Za-z0-9]/', '', (string) $name );
+	return $name . '-' . quads_marker_token();
+}
+
+/**
+ * Whether $offset sits inside an HTML tag, including a quoted attribute.
+ *
+ * @param string $html   HTML.
+ * @param int    $offset Byte offset of the candidate marker.
+ * @return bool
+ */
+function quads_offset_inside_tag( $html, $offset ) {
+	$before = substr( $html, 0, $offset );
+	$lt     = strrpos( $before, '<' );
+	if ( false === $lt ) {
+		return false;
+	}
+	$gt = strrpos( $before, '>' );
+	return false === $gt || $lt > $gt;
+}
+
+/**
+ * Replace the first $marker that is not inside an HTML tag.
+ *
+ * @param string $content HTML.
+ * @param string $marker  Exact marker text.
+ * @param string $html    Replacement HTML.
+ * @return string
+ */
+function quads_replace_marker_outside_tags( $content, $marker, $html ) {
+	if ( ! is_string( $content ) || ! is_string( $marker ) || '' === $marker ) {
+		return $content;
+	}
+	$offset        = 0;
+	$marker_length = strlen( $marker );
+	while ( false !== ( $pos = strpos( $content, $marker, $offset ) ) ) {
+		if ( quads_offset_inside_tag( $content, $pos ) ) {
+			$offset = $pos + $marker_length;
+			continue;
+		}
+		return substr( $content, 0, $pos ) . $html . substr( $content, $pos + $marker_length );
+	}
+	return $content;
+}
+
+/**
+ * Put raw < and > back into entities inside quoted attribute values.
+ *
+ * libxml's HTML serializer copies comment text and &{...} runs in attributes
+ * without escaping them. Real comments and text nodes are left unchanged.
+ *
+ * @param string $html Serialized HTML.
+ * @return string
+ */
+function quads_escape_serialized_attributes( $html ) {
+	if ( ! is_string( $html ) || '' === $html ) {
+		return $html;
+	}
+	$out = '';
+	$len = strlen( $html );
+	$i   = 0;
+	while ( $i < $len ) {
+		$ch = $html[ $i ];
+		if ( '<' !== $ch ) {
+			$out .= $ch;
+			$i++;
+			continue;
+		}
+		if ( substr( $html, $i, 4 ) === '<!--' ) {
+			$end = strpos( $html, '-->', $i + 4 );
+			if ( false === $end ) {
+				$out .= substr( $html, $i );
+				break;
+			}
+			$end += 3;
+			$out .= substr( $html, $i, $end - $i );
+			$i = $end;
+			continue;
+		}
+		if ( substr( $html, $i, 2 ) === '<!' || substr( $html, $i, 2 ) === '<?' ) {
+			$end = strpos( $html, '>', $i + 2 );
+			if ( false === $end ) {
+				$out .= substr( $html, $i );
+				break;
+			}
+			$end++;
+			$out .= substr( $html, $i, $end - $i );
+			$i = $end;
+			continue;
+		}
+		$out .= '<';
+		$i++;
+		$in_quote = '';
+		while ( $i < $len ) {
+			$c = $html[ $i ];
+			if ( '' !== $in_quote ) {
+				if ( $c === $in_quote ) {
+					$in_quote = '';
+					$out     .= $c;
+				} elseif ( '<' === $c ) {
+					$out .= '&lt;';
+				} elseif ( '>' === $c ) {
+					$out .= '&gt;';
+				} else {
+					$out .= $c;
+				}
+				$i++;
+				continue;
+			}
+			if ( '"' === $c || "'" === $c ) {
+				$in_quote = $c;
+				$out     .= $c;
+				$i++;
+				continue;
+			}
+			if ( '>' === $c ) {
+				$out .= '>';
+				$i++;
+				break;
+			}
+			$out .= $c;
+			$i++;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Wrap existing word-leading comment nodes in a div.
+ *
+ * The old string replace also rewrote the same text inside attributes.
+ * Walking comment nodes leaves attribute text alone. Call this before the
+ * ad marker comment is inserted so that marker is not wrapped.
+ *
+ * @param DOMDocument $doc Document already loaded with post HTML.
+ * @return void
+ */
+function quads_wrap_word_comment_nodes( $doc ) {
+	if ( ! $doc instanceof DOMDocument ) {
+		return;
+	}
+	$xpath    = new DOMXPath( $doc );
+	$comments = $xpath->query( '//comment()' );
+	if ( ! $comments ) {
+		return;
+	}
+	$nodes = array();
+	foreach ( $comments as $comment ) {
+		$text = $comment->nodeValue;
+		if ( is_string( $text ) && preg_match( '/^\w+/', $text ) ) {
+			$nodes[] = $comment;
+		}
+	}
+	foreach ( $nodes as $comment ) {
+		$parent = $comment->parentNode;
+		if ( ! $parent ) {
+			continue;
+		}
+		$div = $doc->createElement( 'div' );
+		$parent->insertBefore( $div, $comment );
+		$div->appendChild( $doc->createTextNode( ' ' ) );
+		$div->appendChild( $comment );
+		$div->appendChild( $doc->createTextNode( ' ' ) );
+	}
+}
+
+/**
+ * Remove or unwrap generated markers, including the per-request token.
+ *
+ * @param string $content  HTML.
+ * @param bool   $trimonly Unwrap paragraph tags only.
+ * @return string
+ */
+function quads_strip_generated_markers( $content, $trimonly = false ) {
+	if ( ! is_string( $content ) || '' === $content ) {
+		return $content;
+	}
+	$prefixes = implode( '|', quads_generated_marker_prefixes() );
+	$token    = preg_quote( quads_marker_token(), '/' );
+	if ( $trimonly ) {
+		$marker   = '(?:' . $prefixes . ')\d*-' . $token;
+		$stripped = preg_replace( '/<p>(<!--' . $marker . '-->)<\/p>/', '$1', $content );
+	} else {
+		// Popup, video, rotator, and group markers are parsed after this cleanup.
+		$remove   = '(?:CusAds\d+|CusRnd\d*)-' . $token;
+		$stripped = preg_replace( '/<p><!--' . $remove . '--><\/p>|<!--' . $remove . '-->/', '', $content );
+	}
+	return is_string( $stripped ) ? $stripped : $content;
 }
 
 /**
@@ -2537,11 +2868,7 @@ function quads_allowed_attr_value( $value, $allowed, $default = '' ) {
 function quads_parse_popup_ads($content) {
     if(!isset($_COOKIE['quads_popup'])){
     global $quads_options;
-    preg_match("#<!--pop_up_ads(.+?)-->#si", $content, $match);
-    if (!isset($match['1'])) {
-        return $content;
-    }
-    $ad_id = quads_sanitize_ad_marker_id( $match['1'] );
+    $ad_id = quads_match_generated_marker( $content, 'pop_up_ads' );
     if ( ! $ad_id ) {
         return $content;
     }
@@ -2649,9 +2976,9 @@ function quads_parse_popup_ads($content) {
 
         $code .= '</div>' . "\n";
 
-        $cont = explode('<!--CusRot'.$ad_id.'-->', $content, 2);
-
-        $content =  $cont[0].$code;
+        $rotator_marker = quads_ad_marker( 'CusRot', $ad_id );
+        $replaced = quads_replace_marker_outside_tags( $content, $rotator_marker, $code );
+        $content = ( $replaced === $content ) ? $content . $code : $replaced;
         $js_dir = QUADS_PLUGIN_URL . 'assets/js/';
 
         // Use minified libraries if SCRIPT_DEBUG is turned off
@@ -2669,11 +2996,7 @@ function quads_parse_popup_ads($content) {
 function quads_parse_video_ads($content) {
     if(!isset($_COOKIE['quads_video'])){
         
-        preg_match("#<!--video_ad(.+?)-->#si", $content, $match);
-        if (!isset($match['1'])) {
-            return $content;
-        }
-        $ad_id = quads_sanitize_ad_marker_id( $match['1'] );
+        $ad_id = quads_match_generated_marker( $content, 'video_ad' );
         if ( ! $ad_id ) {
             return $content;
         }
@@ -2697,8 +3020,9 @@ function quads_parse_video_ads($content) {
                     <button style="float:right" id="video_close_'.esc_attr($ad_id).'" on="tap:video_close_'.esc_attr($ad_id).'.hide,video_amp_'.esc_attr($ad_id).'.hide">X</button>';
     
         $amp_code .= '<amp-video layout="intrinsic" id="video_amp_'.esc_attr($ad_id).'" width="'.esc_attr($V_image_width).'" height="'.esc_attr($V_image_width*0.75).'" src="'.esc_url($V_image_src).'" autoplay></amp-video></div>';
-        $cont = explode('<!--CusRot'.$ad_id.'-->', $content, 2);
-        $content =  $cont[0].$amp_code;
+        $rotator_marker = quads_ad_marker( 'CusRot', $ad_id );
+        $replaced = quads_replace_marker_outside_tags( $content, $rotator_marker, $amp_code );
+        $content = ( $replaced === $content ) ? $content . $amp_code : $replaced;
         return $content;
     }
     
@@ -2759,8 +3083,9 @@ function quads_parse_video_ads($content) {
         $code .= '</div>' . "\n";
         $code .= '</div>' . "\n";
 
-        $cont = explode('<!--CusRot'.$ad_id.'-->', $content, 2);
-        $content =  $cont[0].$code;
+        $rotator_marker = quads_ad_marker( 'CusRot', $ad_id );
+        $replaced = quads_replace_marker_outside_tags( $content, $rotator_marker, $code );
+        $content = ( $replaced === $content ) ? $content . $code : $replaced;
         $js_dir = QUADS_PLUGIN_URL . 'assets/js/';
 
         // Use minified libraries if SCRIPT_DEBUG is turned off
@@ -2776,11 +3101,7 @@ function quads_parse_video_ads($content) {
 function quads_parse_parallax_ads($content) {
     if(!isset($_COOKIE['quads_parallax'])){
         
-        preg_match("#<!--parallax_ad(.+?)-->#si", $content, $match);
-        if (!isset($match['1'])) {           
-            return $content;
-        }
-        $ad_id = quads_sanitize_ad_marker_id( $match['1'] );
+        $ad_id = quads_match_generated_marker( $content, 'parallax_ad' );
         if ( ! $ad_id ) {
             return $content;
         }
@@ -2841,9 +3162,9 @@ function quads_parse_parallax_ads($content) {
         $code .= '</div><div class="quads-parallax-spacer"></div>' . "\n";
         $code .= '</div>' . "\n";
 
-        $cont = explode('<!--CusRot'.$ad_id.'-->', $content, 2);
-
-        $content =  $cont[0].$code;
+        $rotator_marker = quads_ad_marker( 'CusRot', $ad_id );
+        $replaced = quads_replace_marker_outside_tags( $content, $rotator_marker, $code );
+        $content = ( $replaced === $content ) ? $content . $code : $replaced;
         $js_dir = QUADS_PLUGIN_URL . 'assets/js/';
 
         // Use minified libraries if SCRIPT_DEBUG is turned off
@@ -2859,11 +3180,7 @@ function quads_parse_parallax_ads($content) {
 
 function quads_parse_half_page_ads($content) {
     if(!isset($_COOKIE['quads_half_page_ads'])){
-        preg_match("#<!--half_page_ad(.+?)-->#si", $content, $match);
-        if (!isset($match['1'])) {           
-            return $content;
-        }
-        $ad_id = quads_sanitize_ad_marker_id( $match['1'] );
+        $ad_id = quads_match_generated_marker( $content, 'half_page_ad' );
         if ( ! $ad_id ) {
             return $content;
         }
@@ -2919,9 +3236,9 @@ function quads_parse_half_page_ads($content) {
         $code .= '</div>' . "\n";
         $code .= '</div>' . "\n";
 
-        $cont = explode('<!--CusRot'.$ad_id.'-->', $content, 2);
-
-        $content =  $cont[0].$code;
+        $rotator_marker = quads_ad_marker( 'CusRot', $ad_id );
+        $replaced = quads_replace_marker_outside_tags( $content, $rotator_marker, $code );
+        $content = ( $replaced === $content ) ? $content . $code : $replaced;
         $js_dir = QUADS_PLUGIN_URL . 'assets/js/';
 
         // Use minified libraries if SCRIPT_DEBUG is turned off
@@ -2944,13 +3261,13 @@ function quads_parse_default_ads_new( $content ) {
         return $content;
     }
 
-    $number_rand_ads = substr_count( $content, '<!--CusAds' );
+    $number_rand_ads = quads_count_generated_markers( $content, 'CusAds' );
     for ( $i = 0; $i <= $number_rand_ads - 1; $i++ ) {
-         preg_match("#<!--CusAds(.+?)-->#si", $content, $match);
-         $ad_id_raw = isset( $match['1'] ) ? $match['1'] : '';
-         $ad_id = quads_sanitize_ad_marker_id( $ad_id_raw );
-        if ( $ad_id && strpos( $content, '<!--CusAds' . $ad_id_raw . '-->' ) !== false ) {
-            $content = quads_replace_ads_new( $content, 'CusAds' . $ad_id_raw, $ad_id );
+         $ad_id = quads_match_generated_marker( $content, 'CusAds' );
+        if ( $ad_id && strpos( $content, quads_quicktag_marker( 'CusAds' . $ad_id ) ) !== false ) {
+            $content = quads_replace_ads_new( $content, 'CusAds' . $ad_id, $ad_id );
+        } else {
+            break;
         }
     }
     return $content;
@@ -2968,7 +3285,8 @@ function quads_parse_default_ads_new( $content ) {
 function quads_replace_ads($content, $quicktag, $id) {
     global $quads_options, $quads_mode;
 
-    if( strpos($content,'<!--'.$quicktag.'-->')===false ) { 
+    $marker = quads_quicktag_marker( $quicktag );
+    if( strpos($content, $marker )===false ) { 
             return $content; 
         }
 
@@ -3004,9 +3322,7 @@ function quads_replace_ads($content, $quicktag, $id) {
     } else {
         $adscode ='';
     }   
-    $cont = explode('<!--'.$quicktag.'-->', $content, 2);
-        
-    return $cont[0].$adscode.$cont[1];
+    return quads_replace_marker_outside_tags( $content, $marker, $adscode );
 }
 
 /**
@@ -3021,7 +3337,8 @@ function quads_replace_ads($content, $quicktag, $id) {
 function quads_replace_ads_new($content, $quicktag, $id,$ampsupport='') {
         global $quads_options;
 
-    if( strpos($content,'<!--'.$quicktag.'-->')===false ) { 
+    $marker = quads_quicktag_marker( $quicktag );
+    if( strpos($content, $marker )===false ) { 
         return $content; 
     }
     $id = quads_sanitize_ad_marker_id( $id );
@@ -3123,7 +3440,6 @@ function quads_replace_ads_new($content, $quicktag, $id,$ampsupport='') {
     } else {
         $adscode ='';
     }   
-    $cont = explode('<!--'.$quicktag.'-->', $content, 2);
     if(isset($quads_options['tcf_2_integration']) && !empty($quads_options['tcf_2_integration']) && $quads_options['tcf_2_integration'] && function_exists( 'run_qc_choice' ) ){
         $adscode= sprintf(
               '<script type="text/plain" data-tcf="waiting-for-consent" data-id="%d">%s</script>',
@@ -3131,7 +3447,7 @@ function quads_replace_ads_new($content, $quicktag, $id,$ampsupport='') {
               base64_encode( $adscode )
       );
     }
-    $content =  $cont[0].$adscode.$cont[1];
+    $content = quads_replace_marker_outside_tags( $content, $marker, $adscode );
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
     $adscode = apply_filters("wp_quads_final_ad_data", $adscode);
 
@@ -3237,6 +3553,8 @@ function quads_clean_tags($content, $trimonly = false) {
     global $quads_adsArray;
         global $quads_options;
         global $ad_count;
+
+    $content = quads_strip_generated_markers( $content, $trimonly );
         
     $tagnames = array('EmptyClear','RndAds','NoAds','OffDef','OffAds','OffWidget','OffBegin','OffMiddle','OffEnd','OffBfMore','OffAfLastPara','CusRnd');
 
@@ -3347,7 +3665,7 @@ function quads_del_element($array, $idx) {
                 }
                  $display_after_every = (isset($ads['display_after_every']) && !empty($ads['display_after_every'])) ? $ads['display_after_every'] : false;
                 if( isset($ads['position'] ) && $ads['position'] == 'amp_ads_in_loops' && (isset($ads['ads_loop_number']) && ($ads['ads_loop_number'] == $curr_index || ($display_after_every && $curr_index!== 0 && ($curr_index % $ads['ads_loop_number'] == 0))))){
-                    $tag= '<!--CusAds'.$ads['ad_id'].'-->';
+                    $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] );
                     if(isset($ads['visibility_include']))
                         $ads['visibility_include'] = unserialize($ads['visibility_include']);
                     if(isset($ads['visibility_exclude']))
@@ -3686,18 +4004,12 @@ function quads_remove_ad_from_content($content,$ads,$ads_data='',$position='',$r
     libxml_use_internal_errors( true );
      if($content)
      {
-        // Wrap all <!--shortcodes-->  in div to prevent them from being moved
-        if (preg_match_all('/<!--(\w+)(.*?)-->/', $content, $matches)) {
-            foreach ($matches[0] as $key => $shortcode) {
-                $wrapped_shortcode = '<div> ' . $shortcode . ' </div>';
-                $content = str_replace($shortcode, $wrapped_shortcode, $content);
-            }
-        }
         if (strpos($content, 'ewd-ufaq-faq-list') !== false) {
             $content = preg_replace('/<html\b[^>]*>|<\/html>|<body\b[^>]*>|<\/body>/i', '', $content);
             $content = '<div>' . $content . '</div>';
         }
         $doc->loadHTML(quads_encode_html_entities_for_dom($content), LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        quads_wrap_word_comment_nodes( $doc );
      }
      else
      {
@@ -3752,10 +4064,9 @@ if($repeat_paragraph && isset($ads_data['after_the_percentage_value']) && !empty
                                foreach ( $offsets as $offset ) {
 
                         $ref_node  = $paragraphs[$offset]->nextSibling;
-                        $quick_tags_pattern = '/<!--CusAds\d+-->/';
                         
                         // Handle placeholder comments differently from actual HTML
-                        if (preg_match($quick_tags_pattern, $ads)) {
+                        if ( quads_is_generated_marker_string( $ads ) ) {
                             // For placeholder comments, create a comment node directly
                             $commentNode = $doc->createComment(str_replace(array('<!--', '-->'), '', $ads));
                             if ($ref_node) {
@@ -3806,10 +4117,8 @@ if($repeat_paragraph && isset($ads_data['after_the_percentage_value']) && !empty
             // Insert AFTER the paragraph, not before
             $ref_node = $paragraphs[$position]->nextSibling;
             
-            $quick_tags_pattern = '/<!--CusAds\d+-->/';
-            
             // Handle placeholder comments differently from actual HTML
-            if (preg_match($quick_tags_pattern, $ads)) {
+            if ( quads_is_generated_marker_string( $ads ) ) {
                 // For placeholder comments, create a comment node directly
                 $commentNode = $doc->createComment(str_replace(array('<!--', '-->'), '', $ads));
                 if ($ref_node) {
@@ -3856,7 +4165,7 @@ if($repeat_paragraph && isset($ads_data['after_the_percentage_value']) && !empty
         }
         
     }
-    $content =$doc->saveHTML();
+    $content = quads_escape_serialized_attributes( $doc->saveHTML() );
     return $content;  
 }
 
@@ -3882,7 +4191,7 @@ function quads_after_id_class_ad_creator($content,$srch_name,$type_name){
     for ($i=0; $i < $sel_data->length ; $i++) {
         if($sel_data){
             $p = $sel_data->item($i);
-            $div = $dom->createTextNode($after_ad);
+            $div = $dom->createTextNode( quads_dom_placeholder( $after_ad ) );
             if($p->nextSibling === null) {
                 $p->parentNode->appendChild($div);
             } else {
@@ -3891,7 +4200,7 @@ function quads_after_id_class_ad_creator($content,$srch_name,$type_name){
         }
     }
 
-    $content = $dom->saveHTML();
+    $content = quads_escape_serialized_attributes( $dom->saveHTML() );
 
     return $content;
 
@@ -3996,26 +4305,26 @@ function quads_is_lazyload_template($options, $ads){
                 $paragraph_no = (isset($ads['paragraph_number']) && $ads['paragraph_number'] !='') ? $ads['paragraph_number'] : 1;
                 // placeholder string for custom ad spots
                 if(isset($ads['random_ads_list']) && !empty($ads['random_ads_list'])){
-                    $cusads = '<!--CusRnd'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'CusRnd', $ads['ad_id'] );
                 }else if($ads['ad_type']== 'rotator_ads' &&isset($ads['ads_list']) && !empty($ads['ads_list'])){
-                    $cusads = '<!--CusRot'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'CusRot', $ads['ad_id'] );
                 }else if($ads['ad_type']== 'popup_ads' &&isset($ads['ads_list']) && !empty($ads['ads_list'])){
-                    $cusads = '<!--pop_up_ads'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'pop_up_ads', $ads['ad_id'] );
                 }
                 else if($ads['ad_type']== 'video_ads'){
-                    $cusads = '<!--video_ad'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'video_ad', $ads['ad_id'] );
                 }
                 else if($ads['ad_type']== 'parallax_ads'){
-                    $cusads = '<!--parallax_ad'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'parallax_ad', $ads['ad_id'] );
                 }
                 else if($ads['ad_type']== 'half_page_ads'){
-                    $cusads = '<!--half_page_ad'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'half_page_ad', $ads['ad_id'] );
                 }
                 else if($ads['ad_type']== 'floating_cubes'){
-                    $cusads = '<!--floating_cubes_ad'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'floating_cubes_ad', $ads['ad_id'] );
                 }
                 else{                   
-                    $cusads = '<!--CusAds'.esc_html($ads['ad_id']).'-->';
+                    $cusads = quads_ad_marker( 'CusAds', $ads['ad_id'] );
                 }
 
                 $quads_ad_style = quads_get_inline_ad_style_new($ads['ad_id']);
@@ -4034,18 +4343,18 @@ function quads_is_lazyload_template($options, $ads){
                                 if(!empty($class_name)){
                                     if($ads['ad_type'] == 'random_ads') {
                                         if ( function_exists( 'quads_parse_random_ads' ) ) {
-                                            $quad_parsed_ads  ='<!--CusRnd'.$ads['ad_id'].'-->';
+                                            $quad_parsed_ads  =quads_ad_marker( 'CusRnd', $ads['ad_id'] );
                                             $quad_parsed_ads = quads_parse_random_ads_new($quad_parsed_ads);
                                         }
                                     }else if($ads['ad_type'] == 'rotator_ads') {
                                         if ( function_exists( 'quads_parse_rotator_ads' ) ) {
-                                            $quad_parsed_ads  ='<!--CusRot'.$ads['ad_id'].'-->';
+                                            $quad_parsed_ads  =quads_ad_marker( 'CusRot', $ads['ad_id'] );
                                             $quad_parsed_ads = quads_parse_rotator_ads($quad_parsed_ads);
                                         }
                                         
                                     }else if($ads['ad_type'] == 'group_insertion') {
                                         if ( function_exists( 'quads_parse_group_insert_ads' ) ) {
-                                            $quad_parsed_ads  ='<!--CusGI'.$ads['ad_id'].'-->';
+                                            $quad_parsed_ads  =quads_ad_marker( 'CusGI', $ads['ad_id'] );
                                             $quad_parsed_ads = quads_parse_group_insert_ads($quad_parsed_ads);
                                         }
                                     }else{
@@ -4055,7 +4364,7 @@ function quads_is_lazyload_template($options, $ads){
 
                                     $class_name = '"'.$class_name.'"';
                                     $content = quads_after_id_class_ad_creator($content,$class_name,$type_name);
-                                    $content = str_replace('afterClassAd', $quad_parsed_ads, $content);
+                                    $content = quads_replace_marker_outside_tags( $content, quads_dom_placeholder( 'afterClassAd' ), $quad_parsed_ads );
                             }
 
                     }
@@ -4071,18 +4380,18 @@ function quads_is_lazyload_template($options, $ads){
                                 if(!empty($id_name)){
                                     if($ads['ad_type'] == 'random_ads') {
                                         if ( function_exists( 'quads_parse_random_ads' ) ) {
-                                            $quad_parsed_ads  ='<!--CusRnd'.$ads['ad_id'].'-->';
+                                            $quad_parsed_ads  =quads_ad_marker( 'CusRnd', $ads['ad_id'] );
                                             $quad_parsed_ads = quads_parse_random_ads_new($quad_parsed_ads);
                                         }
                                     }else if($ads['ad_type'] == 'rotator_ads') {
                                         if ( function_exists( 'quads_parse_rotator_ads' ) ) {
-                                            $quad_parsed_ads  ='<!--CusRot'.$ads['ad_id'].'-->';
+                                            $quad_parsed_ads  =quads_ad_marker( 'CusRot', $ads['ad_id'] );
                                             $quad_parsed_ads = quads_parse_rotator_ads($quad_parsed_ads);
                                         }
                                         
                                     }else if($ads['ad_type'] == 'group_insertion') {
                                         if ( function_exists( 'quads_parse_group_insert_ads' ) ) {
-                                            $quad_parsed_ads  ='<!--CusGI'.$ads['ad_id'].'-->';
+                                            $quad_parsed_ads  =quads_ad_marker( 'CusGI', $ads['ad_id'] );
                                             $quad_parsed_ads = quads_parse_group_insert_ads($quad_parsed_ads);
                                         }
                                     }else{
@@ -4091,7 +4400,7 @@ function quads_is_lazyload_template($options, $ads){
                                     }
                                     $id_name = '"'.$id_name.'"';
                                     $content = quads_after_id_class_ad_creator($content,$id_name,$type_name);
-                                    $content = str_replace('afterIdAd', $quad_parsed_ads, $content);
+                                    $content = quads_replace_marker_outside_tags( $content, quads_dom_placeholder( 'afterIdAd' ), $quad_parsed_ads );
                                 }
                             }
                         break;
@@ -4153,7 +4462,7 @@ function quads_display_sticky_ads(){
               
  
                                    
-                $cusads = '<!--CusAds'.esc_html($ads['ad_id']).'-->';
+                $cusads = quads_ad_marker( 'CusAds', $ads['ad_id'] );
                 
                
                 switch ($position) {
