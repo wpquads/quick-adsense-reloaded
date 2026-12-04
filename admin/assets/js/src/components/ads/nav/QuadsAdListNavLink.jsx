@@ -84,7 +84,7 @@ class QuadsAdListNavLink extends Component {
                 }
             );
     }
-          getImageByAdType = (type, index,return_type='') =>{
+          getImageByAdType = (type, index) =>{
         let type_img = [];
         let img_url  = '';
 
@@ -186,9 +186,6 @@ class QuadsAdListNavLink extends Component {
             default:
               break;
           }
-            if(return_type == 'image_url'){
-            return img_url;
-            }
           type_img.push(<img key={index}  src={img_url} />);
 
         return type_img;
@@ -206,16 +203,7 @@ class QuadsAdListNavLink extends Component {
         this.props.setStateOfToggle(false);
     }
     componentDidMount(){
-      
-        this.setState({show_sellable_ads:quads_localize_data.sellable_ads})
-        this.state.All_ad_network.map((item, index ) => {
-            var link = document.createElement('link');
-              link.rel = "preload";
-              link.key = index;
-              link.href = this.getImageByAdType(item.ad_type, index,'image_url');
-              link.as = "image";
-              document.head.appendChild(link);
-            })
+        this.setState({show_sellable_ads:quads_localize_data.sellable_ads});
     }
    quadsUserHasSettingsAccess= (settings) =>  {
     let user_roles = quads_localize_data.user_roles;
