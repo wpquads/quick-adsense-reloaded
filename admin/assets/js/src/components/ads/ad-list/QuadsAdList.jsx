@@ -372,6 +372,9 @@ class QuadsAdList extends Component {
              )   ))} 
             </tbody>
         </table> : <div className="nodatadiv"><div className="first_ad_main">
+                    {this.props.search_text ?
+                      <h3>{__('No result found', 'quick-adsense-reloaded')}</h3>
+                    : <>
                     {(this.props.ad_type!=='ads_space') &&
                       <>
                         <h3>{__('Thank you for using WP Quads','quick-adsense-reloaded')}</h3>
@@ -390,8 +393,9 @@ class QuadsAdList extends Component {
                         </div>
                       </>
                     }
+                    </>}
                   </div>
-                  {quads.quads_import_classic_ads_popup && quads.quads_get_active_ads !=="0" ?
+                  {!this.props.search_text && quads.quads_import_classic_ads_popup && quads.quads_get_active_ads !=="0" ?
                     <div className="fakebox" >
                     <div className="fakebox_close" onClick={() => this.quads_classic_ads('no')}> </div>
                         <div><h3>{__('This is your first time on New Interface','quick-adsense-reloaded')}</h3></div>

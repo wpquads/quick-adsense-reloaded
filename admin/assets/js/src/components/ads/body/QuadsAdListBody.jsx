@@ -161,13 +161,13 @@ class QuadsAdListBody extends Component {
 
   handleSortBy = (e) => {
     const { value } = e.target;
-      this.setState({ads_sort_by:value});
-      this.mainSearchMethod(this.state.search_text, this.state.page, value , this.state.ads_filter_by); 
+      this.setState({ads_sort_by:value, page: 1, clicked_btn_id: 1});
+      this.mainSearchMethod(this.state.search_text, 1, value , this.state.ads_filter_by); 
   }
   handleFilterBy = (e) => {
     const { value } = e.target;
-    this.setState({ads_filter_by:value});
-    this.mainSearchMethod(this.state.search_text, this.state.page, this.state.ads_sort_by ,value); 
+    this.setState({ads_filter_by:value, page: 1, clicked_btn_id: 1});
+    this.mainSearchMethod(this.state.search_text, 1, this.state.ads_sort_by ,value); 
   }
   showDeleteModal =(e) => {
     const ad_id = e.currentTarget.dataset.ad;
@@ -387,9 +387,10 @@ class QuadsAdListBody extends Component {
       }
       this.setState({isLoaded:false})
       let get_eppp = quads_localize_data.num_of_ads_to_display
-      let url = quads_localize_data.rest_url + "quads-route/get-ads-list?search_param="+search_text+"&posts_per_page="+get_eppp+"&pageno="+page+"&sort_by="+sort_by+"&filter_by="+filter_by+"&filter_not_by="+filter_not_by;
+      let searchParam = encodeURIComponent(search_text || '');
+      let url = quads_localize_data.rest_url + "quads-route/get-ads-list?search_param="+searchParam+"&posts_per_page="+get_eppp+"&pageno="+page+"&sort_by="+encodeURIComponent(sort_by || '')+"&filter_by="+encodeURIComponent(filter_by || '')+"&filter_not_by="+encodeURIComponent(filter_not_by || '');
       if(quads_localize_data.rest_url.includes('?')){
-         url = quads_localize_data.rest_url + "quads-route/get-ads-list&search_param="+search_text+"&posts_per_page="+get_eppp+"&pageno="+page+"&sort_by="+sort_by+"&filter_by="+filter_by+"&filter_not_by="+filter_not_by; 
+         url = quads_localize_data.rest_url + "quads-route/get-ads-list&search_param="+searchParam+"&posts_per_page="+get_eppp+"&pageno="+page+"&sort_by="+encodeURIComponent(sort_by || '')+"&filter_by="+encodeURIComponent(filter_by || '')+"&filter_not_by="+encodeURIComponent(filter_not_by || ''); 
       }
       fetch(url, {
         headers: {                    
@@ -400,15 +401,16 @@ class QuadsAdListBody extends Component {
       .then(res => res.json())
       .then(
         (result) => {
+          let perPage = parseInt(quads_localize_data.num_of_ads_to_display, 10);
+          if(!perPage || perPage < 1){
+            perPage = 20;
+          }
           let state_vars={       
             isLoaded: true,
             items: result.posts_data,
             posts_found: result?.posts_found,
+            display_pagination: result?.posts_found > perPage,
           };
-          if(result?.posts_found>20)
-          {
-            state_vars.display_pagination=true;
-          }              
           this.setState(state_vars);
         },        
         (error) => {       
@@ -459,19 +461,21 @@ class QuadsAdListBody extends Component {
           let search_val = e.target.value;
 
           this.setState({
-            search_text: search_val,     
+            search_text: search_val,
+            page: 1,
+            clicked_btn_id: 1,
           });
 
           clearTimeout(this.timer);
 
           this.timer = setTimeout(() => {
-            this.mainSearchMethod(search_val, this.state.page);
+            this.mainSearchMethod(search_val, 1, this.state.ads_sort_by, this.state.ads_filter_by);
           }, 300);
 
   }
   QuadsPaginateAd =(e) => { 
     e.preventDefault();                     
-    this.mainSearchMethod(this.state.search_text, e.currentTarget.dataset.id);
+    this.mainSearchMethod(this.state.search_text, e.currentTarget.dataset.id, this.state.ads_sort_by, this.state.ads_filter_by);
     this.setState({
        page: e.currentTarget.dataset.id,
        clicked_btn_id: e.currentTarget.dataset.index
@@ -515,7 +519,7 @@ class QuadsAdListBody extends Component {
             </div>
               : ''}  
               </div> 
-              {(this.state.items && this.state.items.length>0) &&        
+              {((this.state.items && this.state.items.length>0) || this.state.search_text || this.state.ads_filter_by || this.state.ads_sort_by) &&        
               <div className="quads-search-box-panel">                
                 <div className="quads-search-box">
                   <QuadsAdListSearch ad_list={this.state} triggerSearch={this.QuadsSearchAd} handleSortBy={this.handleSortBy} handleFilterBy={this.handleFilterBy}  handleBulkActions={this.handleBulkActions}/>
