@@ -63,7 +63,7 @@ function quads_add_deactivation_feedback_modal() {
 function quads_send_feedback() {
 
     if( function_exists('current_user_can') && ! current_user_can( 'manage_options' ) ) {
-        die( esc_html__( 'You are not allowed to perform this action', 'quick-adsense-reloaded' ) );
+        wp_die( esc_html__( 'You are not allowed to perform this action', 'quick-adsense-reloaded' ) );
     }
 
     if( isset( $_POST['data'] ) ) {
@@ -72,7 +72,7 @@ function quads_send_feedback() {
     }
     $post_nonce = isset( $form['quads_feedback_nonce'] ) ? sanitize_text_field( wp_unslash( $form['quads_feedback_nonce'] ) ) : '';  
     if ( ! wp_verify_nonce( $post_nonce , 'quads_feedback_nonce' ) ) {
-        die( esc_html__( 'Invalid nonce', 'quick-adsense-reloaded' ) ); 
+        wp_die( esc_html__( 'Invalid nonce', 'quick-adsense-reloaded' ) ); 
     }
     
     $reason = isset( $form['quads_disable_reason'] ) ? sanitize_text_field( $form['quads_disable_reason'] ) : '';
@@ -85,7 +85,7 @@ function quads_send_feedback() {
     );
 
     if ( in_array( $reason, $skip_email_reasons, true ) ) {
-        die();
+        wp_die();
     }
 
     // Only send email for these reasons, and only when feedback text has more than 3 words.
@@ -96,7 +96,7 @@ function quads_send_feedback() {
     );
 
     if ( ! in_array( $reason, $send_email_reasons, true ) ) {
-        die();
+        wp_die();
     }
 
     $text = '';
@@ -106,7 +106,7 @@ function quads_send_feedback() {
     }
 
     if ( str_word_count( trim( $text ) ) <= 3 ) {
-        die();
+        wp_die();
     }
 
     $headers = array();
@@ -123,8 +123,7 @@ function quads_send_feedback() {
 
     $success = wp_mail( 'team@magazine3.in', $subject, $text, $headers );
 
-   // error_log(print_r($success, true));
-    die();
+    wp_die();
 }
 add_action( 'wp_ajax_quads_send_feedback', 'quads_send_feedback' );
 
@@ -220,6 +219,6 @@ function quads_update_ad_request_data(){
             $update_format,
             [ '%d' ]
         );
-        die;
+        wp_die();
     }   
 }

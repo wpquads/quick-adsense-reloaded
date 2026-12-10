@@ -1,6 +1,11 @@
 import React, { Component, Fragment } from 'react';
 import './QuadsAdListPagination.scss';
 
+function quadsAdsPerPage() {
+  const perPage = parseInt(quads_localize_data.num_of_ads_to_display, 10);
+  return perPage > 0 ? perPage : 20;
+}
+
 class QuadsAdListPagination extends Component {
     
   constructor(props) {      
@@ -12,9 +17,10 @@ class QuadsAdListPagination extends Component {
   }
 
   static getDerivedStateFromProps(props, state) { 
-        let page_count = 0;        
-        if(props.ad_list?.posts_found > 20){  
-          page_count = Math.ceil(props.ad_list?.posts_found / 20);
+        let page_count = 0;
+        const pageSize = quadsAdsPerPage();
+        if(props.ad_list?.posts_found > pageSize){  
+          page_count = Math.ceil(props.ad_list?.posts_found / pageSize);
         }
               
         return {
@@ -93,10 +99,11 @@ class QuadsAdListPagination extends Component {
   }
 
   render() {
-    if(this.state.ad_count > 20){   
+    const pageSize = quadsAdsPerPage();
+    if(this.state.ad_count > pageSize){   
         const paginate = [];
         let pagination = [];
-        pagination = this.paginationRange(this.state.ad_count, 20, 1 , this.props.ad_list.clicked_btn_id);
+        pagination = this.paginationRange(this.state.ad_count, pageSize, 1 , this.props.ad_list.clicked_btn_id);
         pagination.map(pageNumber => {
           if (pageNumber === 'DOTS') {
             paginate.push(<a  key={pageNumber} data-index={pageNumber} data-id={pageNumber} href="#">&#8230;</a>);  

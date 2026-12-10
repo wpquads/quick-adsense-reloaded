@@ -190,11 +190,11 @@ class QUADS_Output_Amp_Condition_Display{
 
              if($is_on && $is_visitor_on && $post_status=='publish' ||$condition == 'quads_amp_story_ads'){
 	             if($ads['position'] =='amp_after_featured_image' && $condition == 'quads_after_featured_image'){
-              $tag= '<!--CusAds'.$ads['ad_id'].'-->'; 
+              $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] ); 
               //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is already done in quads_replace_ads_new()
               echo   quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] );
           }else if(($ads['position'] =='amp_below_the_header' || $ads['position'] == 'after_header') && $condition == 'quads_below_the_header'){
-            $tag= '<!--CusAds'.$ads['ad_id'].'-->'; 
+            $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] ); 
             //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is already done in quads_replace_ads_new()
             echo   quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] );
           }else if($ads['position'] =='amp_doubleclick_sticky_ad' && $condition == 'quads_sticky_ad_doubleclick'){
@@ -211,7 +211,7 @@ class QUADS_Output_Amp_Condition_Display{
                      $output  = '<amp-sticky-ad layout="nodisplay"><amp-ad class="amp-sticky-ads" type="adsense" width='. esc_attr($width) .' height='. esc_attr($height) . ' data-ad-client="'. esc_attr($ads["g_data_ad_client"]) .'" data-ad-slot="'.  esc_attr($ads["g_data_ad_slot"]) .'" data-enable-refresh="10">';
                      $output    .=  '</amp-ad></amp-sticky-ad>';
                 }else{
-                    $tag = '<!--CusAds'.$ads['ad_id'].'-->'; 
+                    $tag = quads_ad_marker( 'CusAds', $ads['ad_id'] ); 
                     $output = '<div class="quads-sticky" data-amp-bind-hidden="quadsAmpSticky"><span class="quads-sticky-ad-close" on="tap:AMP.setState({ quadsAmpSticky: true })" role="button" tabindex=0>x</span>';
                     $output .= quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] );
                     $output .= '</div>';
@@ -238,35 +238,35 @@ class QUADS_Output_Amp_Condition_Display{
                 //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is done above
                 echo $output;
           }else if($ads['position'] =='amp_below_the_footer' && $condition == 'quads_below_the_footer'){
-            $tag= '<!--CusAds'.$ads['ad_id'].'-->'; 
+            $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] ); 
             //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is already done in quads_replace_ads_new()
             echo   quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] );
           }else if($ads['position'] =='amp_above_the_footer' && $condition == 'quads_above_the_footer'){
-            $tag= '<!--CusAds'.$ads['ad_id'].'-->'; 
+            $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] ); 
             //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is already done in quads_replace_ads_new()
             echo   quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] );
           }else if($ads['position'] =='amp_above_the_post_content' && $condition == 'quads_above_the_post_content'){
-            $tag= '<!--CusAds'.$ads['ad_id'].'-->'; 
+            $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] ); 
             //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is already done in quads_replace_ads_new()
             echo   quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] );
           }else if($ads['position'] =='amp_below_the_post_content' && $condition == 'quads_below_the_post_content'){
-            $tag= '<!--CusAds'.$ads['ad_id'].'-->'; 
+            $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] ); 
             //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is already done in quads_replace_ads_new()
             echo   quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] );
           }else if($ads['position'] =='amp_below_the_title' && $condition == 'quads_below_the_title'){
-            $tag= '<!--CusAds'.$ads['ad_id'].'-->'; 
+            $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] ); 
             //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is already done in quads_replace_ads_new()
             echo   quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] );
           }else if($ads['position'] =='amp_above_related_post' && $condition == 'quads_above_related_post'){
-            $tag= '<!--CusAds'.$ads['ad_id'].'-->'; 
+            $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] ); 
             //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is already done in quads_replace_ads_new()
             echo   quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] );
           }else if($ads['position'] =='amp_below_author_box' && $condition == 'quads_below_author_box'){
-            $tag= '<!--CusAds'.$ads['ad_id'].'-->'; 
+            $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] ); 
             //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is already done in quads_replace_ads_new()
             echo   quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] );
           }else if($ads['position'] =='amp_ads_in_loops' && $condition == 'quads_ads_in_loops'){
-            $tag= '<!--CusAds'.$ads['ad_id'].'-->'; 
+            $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] ); 
             $ads_loop_number = (isset($ads['ads_loop_number']) && !empty($ads['ads_loop_number']))? $ads['ads_loop_number'] : 1;
                $ad_code ='';
             $displayed_posts        = get_option('posts_per_page');        
@@ -275,7 +275,7 @@ class QUADS_Output_Amp_Condition_Display{
                 echo   quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] );
             }
          }else if($ads['position'] =='quads_before_head' && $condition == 'before_header'){
-          $tag= '<!--CusAds'.$ads['ad_id'].'-->'; 
+          $tag= quads_ad_marker( 'CusAds', $ads['ad_id'] ); 
           //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is already done in quads_replace_ads_new()
           echo   quads_replace_ads_new( $tag, 'CusAds' . $ads['ad_id'], $ads['ad_id'] );
        }else if($ads['position'] =='amp_story_ads' && $condition == 'quads_amp_story_ads'){

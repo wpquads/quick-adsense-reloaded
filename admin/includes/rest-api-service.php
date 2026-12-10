@@ -346,8 +346,26 @@ class QUADS_Ad_Setup_Api_Service {
                       'key'     =>   'ad_type',
                       'value'   =>   $filter_not_by,
                       'compare' =>   '!='
+                    ),
+                    array(
+                      'relation' => 'OR',
+                      array(
+                        'key'     =>   'label',
+                        'value'   => $search_param,
+                        'compare' => 'LIKE'
+                      ),
+                      array(
+                        'key'     =>   'ad_type',
+                        'value'   => $search_param,
+                        'compare' => 'LIKE'
+                      ),
+                      array(
+                        'key'     => 'ID',
+                        'value'   => intval($search_param),
+                        'compare' => '='
+                      )
                     )
-                    );
+                  );
                 }else{
                   $meta_query_args = array(
                     'relation' => 'OR',
@@ -370,7 +388,6 @@ class QUADS_Ad_Setup_Api_Service {
                 }
                 // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
                 $arg['meta_query']          = $meta_query_args;
-                $arg['paged']               = 1;
         }else{
 
           if($filter_by){
@@ -477,6 +494,7 @@ class QUADS_Ad_Setup_Api_Service {
         }
        
         $more_args['filter_by'] = $filter_by;
+        $more_args['count_filtered'] = true;
         
         $response = $this->getPostsByArg( $arg, $more_args );
         return $response;
@@ -513,9 +531,11 @@ class QUADS_Ad_Setup_Api_Service {
         }
         $response['posts_data']  = $posts_data;
         // if($posts_data[0]['post']['post_status'] == 'publish'){
-        if(isset($more_args['filter_by']) && $more_args['filter_by']=='ads_space'){
+        if ( ! empty( $more_args['count_filtered'] ) ) {
+          $response['posts_found'] = $this->countPostsByArg( $arg );
+        } elseif ( isset( $more_args['filter_by'] ) && $more_args['filter_by'] == 'ads_space' ) {
           $response['posts_found'] = $this->getTotalAdsSpace();
-        }else{
+        } else {
           $response['posts_found'] = $this->getTotalAds();
         }
         // }
@@ -527,6 +547,28 @@ class QUADS_Ad_Setup_Api_Service {
 
         return $response;
 
+    }
+
+    /**
+     * Count ads that match the same query the list uses, ignoring the current page.
+     *
+     * @param array $arg Query args passed to get_posts().
+     * @return int
+     */
+    private function countPostsByArg( $arg ) {
+        $count_arg = $arg;
+        unset( $count_arg['paged'], $count_arg['offset'] );
+        $count_arg['posts_per_page']      = 1;
+        $count_arg['no_found_rows']       = false;
+        $count_arg['suppress_filters']    = true;
+        $count_arg['ignore_sticky_posts'] = true;
+        $count_arg['fields']              = 'ids';
+
+        $query = new WP_Query( $count_arg );
+        $found = (int) $query->found_posts;
+        wp_reset_postdata();
+
+        return $found;
     }
 
     public function updateSettings($parameters){

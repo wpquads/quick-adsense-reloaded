@@ -4,10 +4,10 @@ Contributors: wpquads
 Author URL: https://wpquads.com
 Plugin URL: https://wordpress.org/plugins/quick-adsense-reloaded/
 Tags: ad manager, ads, adsense, monetize, banner
-Tested up to: 7.1
+Tested up to: 7.2
 Requires at least: 5.0
 Requires PHP: 7.4
-Stable tag: 3.0.6
+Stable tag: 3.0.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -446,6 +446,12 @@ This plugin uses the following third-party libraries and resources:
 
 
 == Changelog ==
+= 3.0.7( 10 December 2026 ) =
+* Fixed : Unauthenticated stored XSS when an ad marker inside a comment attribute was turned into markup by the HTML round trip
+* Fixed : Chrome console has a lot of warning #1013
+* Fixed : Ads search and Pagination not working properly #1012
+* Compatibility  : Tested with WordPress 7.2
+
 = 3.0.6( 09 November 2026 ) =
 * Added : Option to stop ad insertion before the last N paragraphs #1006
 * Fixed : PHP Deprecated: mb_convert_encoding() #1007
