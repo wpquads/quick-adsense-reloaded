@@ -7,7 +7,7 @@ Tags: ad manager, ads, adsense, monetize, banner
 Tested up to: 7.2
 Requires at least: 5.0
 Requires PHP: 7.4
-Stable tag: 3.0.7
+Stable tag: 3.0.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -446,6 +446,9 @@ This plugin uses the following third-party libraries and resources:
 
 
 == Changelog ==
+= 3.0.8( 11 December 2026 ) =
+* Fixed : HTML round trip no longer wraps comments or rewrites later tags, which raised CPU and memory use and sent homepage post links to the homepage
+
 = 3.0.7( 10 December 2026 ) =
 * Fixed : Unauthenticated stored XSS when an ad marker inside a comment attribute was turned into markup by the HTML round trip
 * Fixed : Chrome console has a lot of warning #1013

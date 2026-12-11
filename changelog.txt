@@ -1,3 +1,6 @@
+= 3.0.8( 11 December 2026 ) =
+* Fixed : HTML round trip wraps comments or rewrites later tags, which raised CPU and memory use and break html in version 3.0.7 #1015
+
 = 3.0.7( 10 December 2026 ) =
 * Fixed : Unauthenticated stored XSS when an ad marker inside a comment attribute was turned into markup by the HTML round trip
 * Fixed : Chrome console has a lot of warning #1013
