@@ -933,8 +933,8 @@ function quads_process_content( $content ) {
         return $content;
     }
     $quads_ad_is_allowed=apply_filters('quads_show_ads',quads_ad_is_allowed( $content ));
-    // Do not do anything if ads are not allowed or process is not in the main query
-    if( !$quads_ad_is_allowed || !is_main_query() || !is_singular() ) {
+    // Only the main loop on a single post or page. Homepage sections keep their own links.
+    if( !$quads_ad_is_allowed || !is_main_query() || !in_the_loop() || !is_singular() ) {
         $content = quads_clean_tags( $content );
         return $content;
     }
@@ -2694,121 +2694,110 @@ function quads_replace_marker_outside_tags( $content, $marker, $html ) {
  * Put raw < and > back into entities inside quoted attribute values.
  *
  * libxml's HTML serializer copies comment text and &{...} runs in attributes
- * without escaping them. Real comments and text nodes are left unchanged.
+ * without escaping them. A quote counts only when it opens a value after "=".
+ * If that quote is not closed before the next tag starts, the rest of the
+ * HTML is copied unchanged. When nothing inside an attribute needs escaping,
+ * the original string is returned.
  *
  * @param string $html Serialized HTML.
  * @return string
  */
 function quads_escape_serialized_attributes( $html ) {
-	if ( ! is_string( $html ) || '' === $html ) {
+	if ( ! is_string( $html ) || '' === $html || false === strpos( $html, '<' ) ) {
 		return $html;
 	}
-	$out = '';
-	$len = strlen( $html );
-	$i   = 0;
+
+	$len     = strlen( $html );
+	$i       = 0;
+	$cursor  = 0;
+	$pieces  = array();
+	$changed = false;
+
 	while ( $i < $len ) {
-		$ch = $html[ $i ];
-		if ( '<' !== $ch ) {
-			$out .= $ch;
+		if ( '<' !== $html[ $i ] ) {
 			$i++;
 			continue;
 		}
 		if ( substr( $html, $i, 4 ) === '<!--' ) {
 			$end = strpos( $html, '-->', $i + 4 );
-			if ( false === $end ) {
-				$out .= substr( $html, $i );
-				break;
-			}
-			$end += 3;
-			$out .= substr( $html, $i, $end - $i );
-			$i = $end;
+			$i   = ( false === $end ) ? $len : $end + 3;
 			continue;
 		}
 		if ( substr( $html, $i, 2 ) === '<!' || substr( $html, $i, 2 ) === '<?' ) {
 			$end = strpos( $html, '>', $i + 2 );
-			if ( false === $end ) {
-				$out .= substr( $html, $i );
-				break;
-			}
-			$end++;
-			$out .= substr( $html, $i, $end - $i );
-			$i = $end;
+			$i   = ( false === $end ) ? $len : $end + 1;
 			continue;
 		}
-		$out .= '<';
+
 		$i++;
-		$in_quote = '';
 		while ( $i < $len ) {
 			$c = $html[ $i ];
-			if ( '' !== $in_quote ) {
-				if ( $c === $in_quote ) {
-					$in_quote = '';
-					$out     .= $c;
-				} elseif ( '<' === $c ) {
-					$out .= '&lt;';
-				} elseif ( '>' === $c ) {
-					$out .= '&gt;';
-				} else {
-					$out .= $c;
-				}
-				$i++;
-				continue;
-			}
-			if ( '"' === $c || "'" === $c ) {
-				$in_quote = $c;
-				$out     .= $c;
-				$i++;
-				continue;
-			}
 			if ( '>' === $c ) {
-				$out .= '>';
 				$i++;
 				break;
 			}
-			$out .= $c;
-			$i++;
+			if ( '=' !== $c ) {
+				$i++;
+				continue;
+			}
+
+			$j  = $i + 1;
+			$j += strspn( $html, " \t\n\r", $j );
+			if ( $j >= $len || ( '"' !== $html[ $j ] && "'" !== $html[ $j ] ) ) {
+				$i++;
+				continue;
+			}
+
+			$quote       = $html[ $j ];
+			$value_start = $j + 1;
+			$close       = strpos( $html, $quote, $value_start );
+			$next_tag    = strpos( $html, '<', $value_start );
+			if ( false === $close || ( false !== $next_tag && $next_tag < $close && ! quads_attribute_value_contains_tag( $html, $next_tag, $close, $quote ) ) ) {
+				if ( ! $changed ) {
+					return $html;
+				}
+				$pieces[] = substr( $html, $cursor );
+				return implode( '', $pieces );
+			}
+
+			$slice = substr( $html, $value_start, $close - $value_start );
+			if ( false !== strpos( $slice, '<' ) || false !== strpos( $slice, '>' ) ) {
+				$pieces[] = substr( $html, $cursor, $value_start - $cursor );
+				$pieces[] = str_replace( array( '<', '>' ), array( '&lt;', '&gt;' ), $slice );
+				$cursor   = $close;
+				$changed  = true;
+			}
+			$i = $close + 1;
 		}
 	}
-	return $out;
+
+	if ( ! $changed ) {
+		return $html;
+	}
+	$pieces[] = substr( $html, $cursor );
+	return implode( '', $pieces );
 }
 
 /**
- * Wrap existing word-leading comment nodes in a div.
+ * Whether the < at $next_tag is markup inside a quoted attribute, not the next tag.
  *
- * The old string replace also rewrote the same text inside attributes.
- * Walking comment nodes leaves attribute text alone. Call this before the
- * ad marker comment is inserted so that marker is not wrapped.
+ * An img tag stored in the value closes with > before the attribute's closing
+ * quote, and that inner tag does not contain the same quote. A real following
+ * tag, such as an anchor with an href, contains that quote before its >.
  *
- * @param DOMDocument $doc Document already loaded with post HTML.
- * @return void
+ * @param string $html     HTML.
+ * @param int    $next_tag Offset of the < inside the value.
+ * @param int    $close    Offset of the attribute's closing quote.
+ * @param string $quote    Quote character that opened the value.
+ * @return bool
  */
-function quads_wrap_word_comment_nodes( $doc ) {
-	if ( ! $doc instanceof DOMDocument ) {
-		return;
+function quads_attribute_value_contains_tag( $html, $next_tag, $close, $quote ) {
+	$gt = strpos( $html, '>', $next_tag );
+	if ( false === $gt || $gt > $close ) {
+		return false;
 	}
-	$xpath    = new DOMXPath( $doc );
-	$comments = $xpath->query( '//comment()' );
-	if ( ! $comments ) {
-		return;
-	}
-	$nodes = array();
-	foreach ( $comments as $comment ) {
-		$text = $comment->nodeValue;
-		if ( is_string( $text ) && preg_match( '/^\w+/', $text ) ) {
-			$nodes[] = $comment;
-		}
-	}
-	foreach ( $nodes as $comment ) {
-		$parent = $comment->parentNode;
-		if ( ! $parent ) {
-			continue;
-		}
-		$div = $doc->createElement( 'div' );
-		$parent->insertBefore( $div, $comment );
-		$div->appendChild( $doc->createTextNode( ' ' ) );
-		$div->appendChild( $comment );
-		$div->appendChild( $doc->createTextNode( ' ' ) );
-	}
+	$quote_before_gt = strpos( $html, $quote, $next_tag );
+	return false === $quote_before_gt || $quote_before_gt > $gt;
 }
 
 /**
@@ -3621,6 +3610,11 @@ function quads_del_element($array, $idx) {
             return;
         };
 
+        // Theme post sections use their own queries. Only the main loop gets an in-loop ad.
+        if ( ! $wp_query->is_main_query() ) {
+            return;
+        }
+
         // don’t inject into main query on single pages.
         if( $wp_query->is_main_query() && is_single() ){
             return;
@@ -3996,6 +3990,12 @@ function quads_encode_html_entities_for_dom( $content ) {
 
 function quads_remove_ad_from_content($content,$ads,$ads_data='',$position='',$repeat_paragraph=false){
 
+    $original_content = $content;
+    $has_percentage   = is_array( $ads_data ) && ! empty( $ads_data['after_the_percentage_value'] );
+    if ( ! $has_percentage ) {
+        return $original_content;
+    }
+
     $wp_charset = get_bloginfo( 'charset' );
     $tag = '//p[not(parent::blockquote) and not(parent::table)]';
     $offsets = array();
@@ -4009,7 +4009,6 @@ function quads_remove_ad_from_content($content,$ads,$ads_data='',$position='',$r
             $content = '<div>' . $content . '</div>';
         }
         $doc->loadHTML(quads_encode_html_entities_for_dom($content), LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
-        quads_wrap_word_comment_nodes( $doc );
      }
      else
      {
@@ -4039,6 +4038,7 @@ function quads_remove_ad_from_content($content,$ads,$ads_data='',$position='',$r
         }
       }
       $total_paragraphs = count($paragraphs);
+      $inserted = false;
       
       $position = 0; // Initialize position
       if(isset($ads_data['after_the_percentage_value']) && !empty($ads_data['after_the_percentage_value'])){
@@ -4074,6 +4074,7 @@ if($repeat_paragraph && isset($ads_data['after_the_percentage_value']) && !empty
                             } else {
                                 $paragraphs[$offset]->parentNode->appendChild($commentNode);
                             }
+                            $inserted = true;
                         } else {
                             // For actual HTML (like carousel ads), wrap and extract properly
                             $ad_dom =  new DOMDocument( '1.0', $wp_charset );
@@ -4108,6 +4109,7 @@ if($repeat_paragraph && isset($ads_data['after_the_percentage_value']) && !empty
                                     // If no nextSibling, append to parent
                                     $paragraphs[$offset]->parentNode->appendChild($importedNode);
                                 }
+                                $inserted = true;
                             }
                         }
 }
@@ -4126,6 +4128,7 @@ if($repeat_paragraph && isset($ads_data['after_the_percentage_value']) && !empty
                 } else {
                     $paragraphs[$position]->parentNode->appendChild($commentNode);
                 }
+                $inserted = true;
             } else {
                 // For actual HTML (like carousel ads), wrap and extract properly
                 $ad_dom = new DOMDocument('1.0', $wp_charset);
@@ -4160,10 +4163,14 @@ if($repeat_paragraph && isset($ads_data['after_the_percentage_value']) && !empty
                         // If no nextSibling, append to parent
                         $paragraphs[$position]->parentNode->appendChild($importedNode);
                     }
+                    $inserted = true;
                 }
             }
         }
         
+    }
+    if ( ! $inserted ) {
+        return $original_content;
     }
     $content = quads_escape_serialized_attributes( $doc->saveHTML() );
     return $content;  
@@ -4187,6 +4194,9 @@ function quads_after_id_class_ad_creator($content,$srch_name,$type_name){
     if($type_name == 'custom'){
         $after_ad = 'afterCustomQAd';
         $sel_data = $finder->query($srch_name);
+    }
+    if ( ! isset( $sel_data ) || ! $sel_data || 0 === $sel_data->length ) {
+        return $content;
     }
     for ($i=0; $i < $sel_data->length ; $i++) {
         if($sel_data){
