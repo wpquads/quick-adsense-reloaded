@@ -3383,6 +3383,12 @@ function quads_replace_ads_new($content, $quicktag, $id,$ampsupport='') {
         $flag = false;
     }
 
+    // Image and other non-code ads can be saved without a code meta row.
+    // Treat that as empty code so the ad still renders from its other fields.
+    if ( $flag && ! isset( $ad_meta['code'][0] ) ) {
+        $ad_meta['code'][0] = '';
+    }
+
     if (isset($ad_meta['code'][0])&& $flag) {
         if(!empty($ad_meta['code'][0])){
 

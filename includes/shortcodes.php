@@ -116,10 +116,16 @@ function quads_get_ad($id = 0) {
     global $quads_options,$quads_mode;
 
     if ( quads_ad_reach_max_count() ){
-        return;
+        return '';
     }
 
-    if ( isset($quads_options['ads']['ad' . $id]['code']) ){
+    $ad_settings = isset( $quads_options['ads']['ad' . $id] ) ? $quads_options['ads']['ad' . $id] : null;
+    $ad_type     = ( is_array( $ad_settings ) && isset( $ad_settings['ad_type'] ) ) ? $ad_settings['ad_type'] : '';
+    $group_types = array( 'rotator_ads', 'random_ads', 'group_insertion' );
+    $has_code    = is_array( $ad_settings ) && array_key_exists( 'code', $ad_settings );
+    // Rotator, random, and group ads render from their child list. Older saved
+    // ads can omit the unused code key, and requiring it left the shortcode empty.
+    if ( is_array( $ad_settings ) && ( $has_code || in_array( $ad_type, $group_types, true ) ) ) {
 
         if($quads_mode == 'new'){
             $content_post = get_post($quads_options['ads']['ad' . $id]['ad_id']);
@@ -129,6 +135,12 @@ function quads_get_ad($id = 0) {
             }
         }
         $ads =$quads_options['ads']['ad' . $id];
+        if ( isset( $ads['targeting_include'] ) && is_string( $ads['targeting_include'] ) ) {
+            $ads['targeting_include'] = maybe_unserialize( $ads['targeting_include'] );
+        }
+        if ( isset( $ads['targeting_exclude'] ) && is_string( $ads['targeting_exclude'] ) ) {
+            $ads['targeting_exclude'] = maybe_unserialize( $ads['targeting_exclude'] );
+        }
 
 //        $is_on         = quads_is_visibility_on($ads);
         $is_visitor_on = quads_is_visitor_on($ads);
@@ -158,7 +170,7 @@ function quads_get_ad($id = 0) {
             }else{
                 // Count how often the shortcode is used - Important
                 quads_set_ad_count_shortcode();
-                return quads_render_ad('ad' . $id, $quads_options['ads']['ad' . $id]['code']);
+                return quads_render_ad('ad' . $id, isset( $quads_options['ads']['ad' . $id]['code'] ) ? $quads_options['ads']['ad' . $id]['code'] : '');
             }
 
             }else{
@@ -169,9 +181,11 @@ function quads_get_ad($id = 0) {
 
             // Count how often the shortcode is used - Important
             quads_set_ad_count_shortcode();
-            return quads_render_ad('ad' . $id, $quads_options['ads']['ad' . $id]['code']);
+            return quads_render_ad('ad' . $id, isset( $quads_options['ads']['ad' . $id]['code'] ) ? $quads_options['ads']['ad' . $id]['code'] : '');
         }
     }
+
+    return '';
 }
 
 
