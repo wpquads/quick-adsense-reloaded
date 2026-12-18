@@ -1,3 +1,6 @@
+= 3.0.9( 18 December 2026 ) =
+* Fixed : Rotator ads stopped showing after 3.0.7 because tokenized CusRot markers were not replaced
+
 = 3.0.8( 11 December 2026 ) =
 * Fixed : HTML round trip wraps comments or rewrites later tags, which raised CPU and memory use and break html in version 3.0.7 #1015
 

@@ -44,6 +44,8 @@ function quads_admin_messages() {
 
     quads_update_notice_v2();
 
+    quads_update_notice_pro_marker_compat();
+
     quads_update_notice_1_5_3();
 
     quads_show_ads_txt_notice();
@@ -550,6 +552,28 @@ function quads_update_notice() {
  * Show upgrade notice if wp quads pro is lower than 1.3.6
  * @return boolean
  */
+/**
+ * Warn when the free plugin expects tokenized rotator markers and PRO is too old to replace them.
+ *
+ * @return void
+ */
+function quads_update_notice_pro_marker_compat() {
+
+    if ( ! quads_is_pro_active() || ! defined( 'QUADS_PRO_VERSION' ) || ! quads_is_admin_page() ) {
+        return;
+    }
+    if ( version_compare( QUADS_VERSION, '3.0.7', '<' ) || version_compare( QUADS_PRO_VERSION, '2.0.31', '>=' ) ) {
+        return;
+    }
+    ?>
+    <div class="notice notice-error">
+        <p><?php
+        echo esc_html__( 'Rotator ads need WP QUADS PRO 2.0.31 or higher after WP QUADS 3.0.7. Your version of WP QUADS PRO is', 'quick-adsense-reloaded' ) . ' ' . esc_html( QUADS_PRO_VERSION ) . '. ' . esc_html__( 'Update WP QUADS PRO so rotator markers can be replaced.', 'quick-adsense-reloaded' );
+        ?></p>
+    </div>
+    <?php
+}
+
 function quads_update_notice_v2() {
 
     if( quads_is_pro_active() && (version_compare( QUADS_PRO_VERSION, '1.3.6', '<' ) ) && quads_is_admin_page() ) { 

@@ -2605,6 +2605,34 @@ function quads_match_generated_marker( $content, $prefix ) {
 }
 
 /**
+ * Exact generated marker comment of $prefix in $content.
+ *
+ * The comment must contain this request's token. A copied marker without that
+ * token is ignored.
+ *
+ * @param string     $content HTML.
+ * @param string     $prefix  Marker prefix.
+ * @param string|int $id      Optional ad id. Empty matches the first marker of $prefix.
+ * @return string Exact comment, or an empty string when none is present.
+ */
+function quads_get_generated_marker( $content, $prefix, $id = '' ) {
+	if ( ! is_string( $content ) || '' === $content ) {
+		return '';
+	}
+	$prefix = preg_replace( '/[^A-Za-z0-9_]/', '', (string) $prefix );
+	$token  = preg_quote( quads_marker_token(), '#' );
+	if ( '' === $id || null === $id ) {
+		$pattern = '#<!--' . $prefix . '\d+-' . $token . '-->#';
+	} else {
+		$pattern = '#<!--' . $prefix . absint( $id ) . '-' . $token . '-->#';
+	}
+	if ( ! preg_match( $pattern, $content, $match ) ) {
+		return '';
+	}
+	return $match[0];
+}
+
+/**
  * How many generated markers of $prefix are in $content.
  *
  * @param string $content HTML.
@@ -3326,7 +3354,20 @@ function quads_replace_ads($content, $quicktag, $id) {
 function quads_replace_ads_new($content, $quicktag, $id,$ampsupport='') {
         global $quads_options;
 
-    $marker = quads_quicktag_marker( $quicktag );
+    $marker = '';
+    foreach ( quads_generated_marker_prefixes() as $prefix ) {
+        if ( strpos( (string) $quicktag, $prefix ) !== 0 ) {
+            continue;
+        }
+        $rest = substr( (string) $quicktag, strlen( $prefix ) );
+        if ( '' === $rest || ctype_digit( $rest ) ) {
+            $marker = quads_get_generated_marker( $content, $prefix, $rest );
+        }
+        break;
+    }
+    if ( '' === $marker ) {
+        $marker = quads_quicktag_marker( $quicktag );
+    }
     if( strpos($content, $marker )===false ) { 
         return $content; 
     }
